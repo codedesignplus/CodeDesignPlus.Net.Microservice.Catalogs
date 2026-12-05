@@ -5,8 +5,12 @@ using CodeDesignPlus.Net.Microservice.Catalogs.Application.TypeDocument.DataTran
 namespace CodeDesignPlus.Net.Microservice.Catalogs.Rest.Controllers;
 
 /// <summary>
-/// Controller for managing the TypeDocuments.
+/// Document types: the catalog of identity documents of the country (citizen ID, passport, tax ID). In Colombia it is
+/// the table of the DIAN, and its code is the one electronic invoices carry.
 /// </summary>
+/// <remarks>
+/// Reading the catalog needs no token; changing it needs one.
+/// </remarks>
 /// <param name="mediator">Mediator instance for sending commands and queries.</param>
 /// <param name="mapper">Mapper instance for mapping between DTOs and commands/queries.</param>
 [Route("api/[controller]")]
@@ -14,11 +18,15 @@ namespace CodeDesignPlus.Net.Microservice.Catalogs.Rest.Controllers;
 public class TypeDocumentController(IMediator mediator, IMapper mapper) : ControllerBase
 {
     /// <summary>
-    /// Get all TypeDocuments.
+    /// Lists the document types.
     /// </summary>
+    /// <remarks>
+    /// Filter, sort and page with the query parameters. For example, the active types of the form:
+    /// <c>filters=isActive=true&amp;orderBy=name</c>.
+    /// </remarks>
     /// <param name="criteria">Filters, order and paging.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    /// <returns>A page of TypeDocuments.</returns>
+    /// <returns>A page of document types.</returns>
     [HttpGet]
     [AllowAnonymous]
     [ProducesResponseType<Pagination<TypeDocumentDto>>(StatusCodes.Status200OK)]
@@ -30,11 +38,11 @@ public class TypeDocumentController(IMediator mediator, IMapper mapper) : Contro
     }
 
     /// <summary>
-    /// Get a TypeDocument by its ID.
+    /// Gets a document type.
     /// </summary>
-    /// <param name="id">The unique identifier of the TypeDocument.</param>
+    /// <param name="id">The identifier of the document type.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    /// <returns>The TypeDocument.</returns>
+    /// <returns>The document type.</returns>
     [HttpGet("{id}")]
     [AllowAnonymous]
     [ProducesResponseType<TypeDocumentDto>(StatusCodes.Status200OK)]
@@ -46,12 +54,17 @@ public class TypeDocumentController(IMediator mediator, IMapper mapper) : Contro
     }
 
     /// <summary>
-    /// Create a new TypeDocument.
+    /// Creates a document type.
     /// </summary>
-    /// <param name="data">Data for creating the TypeDocument.</param>
+    /// <remarks>
+    /// The type belongs to the country of the deployment. The client generates the identifier, so the request can be
+    /// sent again safely after a network failure: a second request with the same identifier changes nothing.
+    /// </remarks>
+    /// <param name="data">The document type.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    /// <returns>HTTP status code 204 (No Content).</returns>
+    /// <returns>The document type was created.</returns>
     [HttpPost]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> CreateTypeDocument([FromBody] CreateTypeDocumentDto data, CancellationToken cancellationToken)
     {
         await mediator.Send(mapper.Map<CreateTypeDocumentCommand>(data), cancellationToken);
@@ -60,13 +73,14 @@ public class TypeDocumentController(IMediator mediator, IMapper mapper) : Contro
     }
 
     /// <summary>
-    /// Update an existing TypeDocument.
+    /// Updates a document type.
     /// </summary>
-    /// <param name="id">The unique identifier of the TypeDocument.</param>
-    /// <param name="data">Data for updating the TypeDocument.</param>
+    /// <param name="id">The identifier of the document type.</param>
+    /// <param name="data">The new data of the document type.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    /// <returns>HTTP status code 204 (No Content).</returns>
+    /// <returns>The document type was updated.</returns>
     [HttpPut("{id}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> UpdateTypeDocument(Guid id, [FromBody] UpdateTypeDocumentDto data, CancellationToken cancellationToken)
     {
         data.Id = id;
@@ -77,12 +91,13 @@ public class TypeDocumentController(IMediator mediator, IMapper mapper) : Contro
     }
 
     /// <summary>
-    /// Delete an existing TypeDocument.
+    /// Deletes a document type.
     /// </summary>
-    /// <param name="id">The unique identifier of the TypeDocument.</param>
+    /// <param name="id">The identifier of the document type.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    /// <returns>HTTP status code 204 (No Content).</returns>
+    /// <returns>The document type was deleted.</returns>
     [HttpDelete("{id}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> DeleteTypeDocument(Guid id, CancellationToken cancellationToken)
     {
         await mediator.Send(new DeleteTypeDocumentCommand(id), cancellationToken);

@@ -65,7 +65,7 @@ public class TypeDocumentHandlersTest
         repository.Setup(x => x.FindAsync<TypeDocumentAggregate>(id, It.IsAny<CancellationToken>())).ReturnsAsync((TypeDocumentAggregate)null!);
 
         var handler = new GetTypeDocumentByIdQueryHandler(repository.Object, new Mock<IMapper>().Object, cache.Object);
-        var error = await Assert.ThrowsAsync<CodeDesignPlusException>(() => handler.Handle(new GetTypeDocumentByIdQuery(id), CancellationToken.None));
+        var error = await Assert.ThrowsAsync<CodeDesignPlusException>(async () => await handler.Handle(new GetTypeDocumentByIdQuery(id), CancellationToken.None));
 
         Assert.Equal(AppErrors.TypeDocumentNotFound.GetCode(), error.Code);
         cache.Verify(x => x.SetAsync(It.IsAny<string>(), It.IsAny<TypeDocumentDto>(), It.IsAny<TimeSpan?>()), Times.Never);
@@ -109,8 +109,8 @@ public class TypeDocumentHandlersTest
         repository.Setup(x => x.ExistsCodeAsync("CC", id, It.IsAny<CancellationToken>())).ReturnsAsync(true);
 
         var handler = new CreateTypeDocumentCommandHandler(repository.Object, pubsub.Object, user.Object, seed);
-        var error = await Assert.ThrowsAsync<CodeDesignPlusException>(() =>
-            handler.Handle(new CreateTypeDocumentCommand(id, "Otra cédula", null, "CC", "CC", true), CancellationToken.None));
+        var error = await Assert.ThrowsAsync<CodeDesignPlusException>(async () =>
+            await handler.Handle(new CreateTypeDocumentCommand(id, "Otra cédula", null, "CC", "CC", true), CancellationToken.None));
 
         Assert.Equal(AppErrors.TypeDocumentCodeAlreadyExists.GetCode(), error.Code);
         repository.Verify(x => x.CreateIfAbsentAsync(It.IsAny<TypeDocumentAggregate>(), It.IsAny<CancellationToken>()), Times.Never);
@@ -125,8 +125,8 @@ public class TypeDocumentHandlersTest
         repository.Setup(x => x.ExistsCodeAsync("CC", id, It.IsAny<CancellationToken>())).ReturnsAsync(true);
 
         var handler = new UpdateTypeDocumentCommandHandler(repository.Object, pubsub.Object, cache.Object, user.Object);
-        var error = await Assert.ThrowsAsync<CodeDesignPlusException>(() =>
-            handler.Handle(new UpdateTypeDocumentCommand(id, "Pasaporte", null, "CC", "CC", true), CancellationToken.None));
+        var error = await Assert.ThrowsAsync<CodeDesignPlusException>(async () =>
+            await handler.Handle(new UpdateTypeDocumentCommand(id, "Pasaporte", null, "CC", "CC", true), CancellationToken.None));
 
         Assert.Equal(AppErrors.TypeDocumentCodeAlreadyExists.GetCode(), error.Code);
     }

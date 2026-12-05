@@ -1,8 +1,7 @@
-using System.Text.Json;
 using CodeDesignPlus.Net.Core.Abstractions;
 using CodeDesignPlus.Net.PubSub.Abstractions;
 using Microsoft.Extensions.DependencyInjection;
-using JsonSerializer = System.Text.Json.JsonSerializer;
+using JsonSerializer = CodeDesignPlus.Net.Serializers.JsonSerializer;
 
 namespace CodeDesignPlus.Net.Microservice.Catalogs.Rest.Test.Controllers;
 
@@ -11,8 +10,6 @@ namespace CodeDesignPlus.Net.Microservice.Catalogs.Rest.Test.Controllers;
 /// </summary>
 public class TypeDocumentControllerTest : ServerBase<Program>, IClassFixture<Server<Program>>
 {
-    private static readonly JsonSerializerOptions Json = new() { PropertyNamingPolicy = JsonNamingPolicy.CamelCase, PropertyNameCaseInsensitive = true };
-
     public TypeDocumentControllerTest(Server<Program> server) : base(server)
     {
         server.InMemoryCollection = x =>
@@ -105,7 +102,7 @@ public class TypeDocumentControllerTest : ServerBase<Program>, IClassFixture<Ser
             var response = await SendAsync(HttpMethod.Get, $"api/TypeDocument/{nit}", null);
 
             if (response.IsSuccessStatusCode)
-                read = JsonSerializer.Deserialize<TypeDocumentDto>(await response.Content.ReadAsStringAsync(), Json);
+                read = JsonSerializer.Deserialize<TypeDocumentDto>(await response.Content.ReadAsStringAsync());
             else
                 await Task.Delay(TimeSpan.FromSeconds(1));
         }
@@ -118,7 +115,7 @@ public class TypeDocumentControllerTest : ServerBase<Program>, IClassFixture<Ser
     private static string NewCode() => Random.Shared.Next(1000, 9999).ToString();
 
     private static StringContent Body(Guid id, string name, string code, string? abbreviation) =>
-        new(JsonSerializer.Serialize(new { id, name, description = (string?)null, code, abbreviation, isActive = true }, Json), Encoding.UTF8, "application/json");
+        new(JsonSerializer.Serialize(new { id, name, description = (string?)null, code, abbreviation, isActive = true }), Encoding.UTF8, "application/json");
 
     private async Task<TypeDocumentDto> GetAsync(Guid id)
     {
@@ -127,7 +124,7 @@ public class TypeDocumentControllerTest : ServerBase<Program>, IClassFixture<Ser
 
         Assert.True(response.IsSuccessStatusCode, json);
 
-        return JsonSerializer.Deserialize<TypeDocumentDto>(json, Json)!;
+        return JsonSerializer.Deserialize<TypeDocumentDto>(json);
     }
 
     private Task<HttpResponseMessage> SendAsync(HttpMethod method, string path, HttpContent? content)

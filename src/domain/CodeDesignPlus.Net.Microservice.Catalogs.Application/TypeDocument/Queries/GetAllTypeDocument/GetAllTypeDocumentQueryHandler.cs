@@ -11,9 +11,9 @@ namespace CodeDesignPlus.Net.Microservice.Catalogs.Application.TypeDocument.Quer
 /// nombre viejo o ya borrados. El catalogo tiene media docena de filas; consultarlo directamente cuesta menos que
 /// mantener una cache correcta por cada combinacion de filtro, orden y pagina.
 /// </remarks>
-public class GetAllTypeDocumentQueryHandler(ITypeDocumentRepository repository, IMapper mapper) : IRequestHandler<GetAllTypeDocumentQuery, Pagination<TypeDocumentDto>>
+public class GetAllTypeDocumentQueryHandler(ITypeDocumentRepository repository, IMapper mapper) : IQueryHandler<GetAllTypeDocumentQuery, Pagination<TypeDocumentDto>>
 {
-    public async Task<Pagination<TypeDocumentDto>> Handle(GetAllTypeDocumentQuery request, CancellationToken cancellationToken)
+    public async ValueTask<Pagination<TypeDocumentDto>> Handle(GetAllTypeDocumentQuery request, CancellationToken cancellationToken)
     {
         ApplicationGuard.IsNull(request, Errors.InvalidRequest);
 

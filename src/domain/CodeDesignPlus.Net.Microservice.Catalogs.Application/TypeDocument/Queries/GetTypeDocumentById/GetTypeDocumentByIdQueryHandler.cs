@@ -1,8 +1,8 @@
 namespace CodeDesignPlus.Net.Microservice.Catalogs.Application.TypeDocument.Queries.GetTypeDocumentById;
 
-public class GetTypeDocumentByIdQueryHandler(ITypeDocumentRepository repository, IMapper mapper, ICacheManager cacheManager) : IRequestHandler<GetTypeDocumentByIdQuery, TypeDocumentDto>
+public class GetTypeDocumentByIdQueryHandler(ITypeDocumentRepository repository, IMapper mapper, ICacheManager cacheManager) : IQueryHandler<GetTypeDocumentByIdQuery, TypeDocumentDto>
 {
-    public async Task<TypeDocumentDto> Handle(GetTypeDocumentByIdQuery request, CancellationToken cancellationToken)
+    public async ValueTask<TypeDocumentDto> Handle(GetTypeDocumentByIdQuery request, CancellationToken cancellationToken)
     {
         ApplicationGuard.IsNull(request, Errors.InvalidRequest);
 

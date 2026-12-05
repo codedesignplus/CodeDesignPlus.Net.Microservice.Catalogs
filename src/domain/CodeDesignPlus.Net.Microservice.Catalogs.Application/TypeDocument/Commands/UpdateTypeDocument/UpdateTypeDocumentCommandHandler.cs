@@ -1,8 +1,8 @@
 namespace CodeDesignPlus.Net.Microservice.Catalogs.Application.TypeDocument.Commands.UpdateTypeDocument;
 
-public class UpdateTypeDocumentCommandHandler(ITypeDocumentRepository repository, IPubSub pubsub, ICacheManager cacheManager, IUserContext user) : IRequestHandler<UpdateTypeDocumentCommand>
+public class UpdateTypeDocumentCommandHandler(ITypeDocumentRepository repository, IPubSub pubsub, ICacheManager cacheManager, IUserContext user) : ICommandHandler<UpdateTypeDocumentCommand>
 {
-    public async Task Handle(UpdateTypeDocumentCommand request, CancellationToken cancellationToken)
+    public async ValueTask<Unit> Handle(UpdateTypeDocumentCommand request, CancellationToken cancellationToken)
     {
         ApplicationGuard.IsNull(request, Errors.InvalidRequest);
 
@@ -21,5 +21,7 @@ public class UpdateTypeDocumentCommandHandler(ITypeDocumentRepository repository
         await pubsub.PublishAsync(typeDocument.GetAndClearEvents(), cancellationToken);
 
         await cacheManager.RemoveAsync(request.Id.ToString());
+
+        return Unit.Value;
     }
 }

@@ -1,7 +1,7 @@
 namespace CodeDesignPlus.Net.Microservice.Catalogs.Application.TypeDocument.Commands.UpdateTypeDocument;
 
 [DtoGenerator]
-public record UpdateTypeDocumentCommand(Guid Id, string Name, string? Description, string Code, string Abbreviation, bool IsActive) : IRequest;
+public record UpdateTypeDocumentCommand(Guid Id, string Name, string? Description, string Code, string Abbreviation, bool IsActive) : ICommand;
 
 /// <summary>
 /// Solo validadores corrientes y sin texto propio: el SDK los traduce a los cuatro idiomas con el nombre de la

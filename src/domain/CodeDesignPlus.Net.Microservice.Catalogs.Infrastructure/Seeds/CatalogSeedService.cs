@@ -1,6 +1,5 @@
 using System.Reflection;
-using JsonSerializer = System.Text.Json.JsonSerializer;
-using JsonSerializerOptions = System.Text.Json.JsonSerializerOptions;
+using JsonSerializer = CodeDesignPlus.Net.Serializers.JsonSerializer;
 using Microsoft.Extensions.Hosting;
 
 namespace CodeDesignPlus.Net.Microservice.Catalogs.Infrastructure.Seeds;
@@ -71,7 +70,8 @@ public class CatalogSeedService(
             ?? throw new InvalidOperationException($"No existe {fileName}: el pais '{country}' no tiene tipos de documento para sembrar.");
 
         using var stream = assembly.GetManifestResourceStream(resourceName)!;
-        var types = JsonSerializer.Deserialize<List<TypeDocumentSeed>>(stream, new JsonSerializerOptions { PropertyNameCaseInsensitive = true })!;
+        using var reader = new StreamReader(stream);
+        var types = JsonSerializer.Deserialize<List<TypeDocumentSeed>>(reader.ReadToEnd());
 
         // El fichero es el de un pais: cada tipo es de ese pais (pendings/663).
         var countryCode = TypeDocumentAggregate.NormalizeCountry(country);

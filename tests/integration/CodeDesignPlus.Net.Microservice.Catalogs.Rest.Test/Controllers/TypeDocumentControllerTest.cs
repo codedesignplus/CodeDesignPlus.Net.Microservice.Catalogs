@@ -25,6 +25,7 @@ public class TypeDocumentControllerTest : ServerBase<Program>, IClassFixture<Ser
             // los recoge NoBus. Lo que se prueba es la API y Mongo, no el bus.
             x.Add("ServiceBus:Enable", "false");
             x.Add("Security:ValidAudiences:0", Guid.NewGuid().ToString());
+            x.Add("Security:ValidIssuer", "https://login.microsoftonline.com/00000000-0000-0000-0000-000000000000/v2.0");
         };
         server.ConfigureServices = services => services.AddSingleton<IPubSub, NoBus>();
     }

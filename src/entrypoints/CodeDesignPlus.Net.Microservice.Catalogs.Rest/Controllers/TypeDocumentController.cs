@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using Microsoft.AspNetCore.Authorization;
 using CodeDesignPlus.Net.Core.Abstractions.Models.Pager;
 using CodeDesignPlus.Net.Microservice.Catalogs.Application.TypeDocument.DataTransferObjects;
@@ -15,6 +16,7 @@ namespace CodeDesignPlus.Net.Microservice.Catalogs.Rest.Controllers;
 /// <param name="mapper">Mapper instance for mapping between DTOs and commands/queries.</param>
 [Route("api/[controller]")]
 [ApiController]
+[Description("Tipos de documento")]
 public class TypeDocumentController(IMediator mediator, IMapper mapper) : ControllerBase
 {
     /// <summary>
@@ -28,6 +30,7 @@ public class TypeDocumentController(IMediator mediator, IMapper mapper) : Contro
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>A page of document types.</returns>
     [HttpGet]
+    [Description("Consultar los tipos de documento")]
     [AllowAnonymous]
     [ProducesResponseType<Pagination<TypeDocumentDto>>(StatusCodes.Status200OK)]
     public async Task<IActionResult> GetTypeDocuments([FromQuery] C.Criteria criteria, CancellationToken cancellationToken)
@@ -44,6 +47,7 @@ public class TypeDocumentController(IMediator mediator, IMapper mapper) : Contro
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>The document type.</returns>
     [HttpGet("{id}")]
+    [Description("Consultar un tipo de documento por id")]
     [AllowAnonymous]
     [ProducesResponseType<TypeDocumentDto>(StatusCodes.Status200OK)]
     public async Task<IActionResult> GetTypeDocumentById(Guid id, CancellationToken cancellationToken)
@@ -64,6 +68,7 @@ public class TypeDocumentController(IMediator mediator, IMapper mapper) : Contro
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>The document type was created.</returns>
     [HttpPost]
+    [Description("Crear un tipo de documento")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> CreateTypeDocument([FromBody] CreateTypeDocumentDto data, CancellationToken cancellationToken)
     {
@@ -80,6 +85,7 @@ public class TypeDocumentController(IMediator mediator, IMapper mapper) : Contro
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>The document type was updated.</returns>
     [HttpPut("{id}")]
+    [Description("Actualizar un tipo de documento")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> UpdateTypeDocument(Guid id, [FromBody] UpdateTypeDocumentDto data, CancellationToken cancellationToken)
     {
@@ -97,6 +103,7 @@ public class TypeDocumentController(IMediator mediator, IMapper mapper) : Contro
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>The document type was deleted.</returns>
     [HttpDelete("{id}")]
+    [Description("Eliminar un tipo de documento")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> DeleteTypeDocument(Guid id, CancellationToken cancellationToken)
     {

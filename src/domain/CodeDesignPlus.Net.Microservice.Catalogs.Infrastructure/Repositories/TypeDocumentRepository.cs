@@ -29,4 +29,16 @@ public class TypeDocumentRepository(IServiceProvider serviceProvider, IOptions<M
             return false;
         }
     }
+
+    /// <inheritdoc/>
+    public Task<List<TypeDocumentAggregate>> GetSnapshotPageAsync(int page, int pageSize, CancellationToken cancellationToken)
+    {
+        // Van también los borrados, marcados: la copia los quita de sus listas aunque no estuviera escuchando al borrarse.
+        return GetCollection<TypeDocumentAggregate>()
+            .Find(Builders<TypeDocumentAggregate>.Filter.Empty)
+            .SortBy(x => x.Id)
+            .Skip((page - 1) * pageSize)
+            .Limit(pageSize)
+            .ToListAsync(cancellationToken);
+    }
 }

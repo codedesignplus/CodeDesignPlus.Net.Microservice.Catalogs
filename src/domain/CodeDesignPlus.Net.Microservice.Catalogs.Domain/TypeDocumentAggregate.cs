@@ -133,4 +133,11 @@ public class TypeDocumentAggregate(Guid id) : AggregateRootBase(id)
     /// La abreviatura se guarda sin espacios alrededor; las mayusculas son de quien la escribe.
     /// </summary>
     public static string NormalizeAbbreviation(string abbreviation) => abbreviation.Trim();
+
+    /// <summary>
+    /// Fotografía un tipo de documento para la copia que la pide al arrancar (pendings/748). No la añade a los eventos del agregado: la
+    /// publica el SDK dirigida a quien la pidió.
+    /// </summary>
+    /// <returns>La foto.</returns>
+    public TypeDocumentSnapshotDomainEvent TakeSnapshot() => new(Id, Name, Code, IsActive, IsDeleted);
 }
